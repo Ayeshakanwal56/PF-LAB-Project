@@ -240,3 +240,93 @@ else if (screen == 1) {
     }
     // Previous & Next/Submit button navigation
 }
+// ============================================================================
+// PART 3: MAIN MENU & RESULTS (Navigation & Saving Results)
+// ============================================================================
+
+int screen = 0; // 0=Main Menu, 1=Quiz, 2=Result, 3=Admin Menu, 4=Add Q, 5=View Q
+bool resultSaved = false;
+string statusMessage = "";
+
+// Appends the student's quiz result to results.txt
+void saveResult() {
+    ofstream file("results.txt", ios::app);
+    if (!file) {
+        statusMessage = "Error: Could not open results.txt!";
+        return;
+    }
+
+    file << "Total Questions: " << questionCount
+         << " | Correct: " << correctCount
+         << " | Incorrect: " << incorrectCount
+         << " | Unanswered: " << unansweredCount
+         << " | Score: " << score << "/" << questionCount << endl;
+
+    file.close();
+    resultSaved = true;
+}
+
+// Displays the final score breakdown and Try Again / Main Menu buttons
+void displayResult(Vector2 mouse, bool click) {
+    DrawText("Quiz Result", 380, 130, 44, DARKBLUE);
+    DrawText(TextFormat("Total Score: %d / %d", score, questionCount), 140, 220, 42, DARKBLUE);
+    DrawText(TextFormat("Correct: %d", correctCount), 140, 310, 34, DARKGREEN);
+    DrawText(TextFormat("Incorrect: %d", incorrectCount), 140, 365, 34, RED);
+    DrawText(TextFormat("Unanswered: %d", unansweredCount), 140, 420, 34, DARKGRAY);
+
+    if (resultSaved) {
+        DrawText("Result saved to results.txt successfully!", 140, 485, 24, DARKGREEN);
+    }
+
+    Rectangle retryBtn = {140, 550, 300, 75};
+    DrawRectangleRec(retryBtn, BLUE);
+    DrawText("Try Again", 215, 572, 30, WHITE);
+    if (click && CheckCollisionPointRec(mouse, retryBtn)) {
+        startQuiz();
+    }
+
+    Rectangle menuBtn = {520, 550, 320, 75};
+    DrawRectangleRec(menuBtn, DARKBLUE);
+    DrawText("Main Menu", 595, 572, 30, WHITE);
+    if (click && CheckCollisionPointRec(mouse, menuBtn)) {
+        statusMessage = "";
+        screen = 0;
+    }
+}
+
+// Main Menu connecting Student, Admin, and Exit options
+void mainMenu(Vector2 mouse, bool click) {
+    DrawText("Welcome to Quiz & Examination System", 130, 150, 38, DARKBLUE);
+    DrawText(TextFormat("Loaded Question Bank: %d MCQs", questionCount), 310, 210, 26, DARKGRAY);
+
+    Rectangle studentBtn = {280, 290, 440, 80};
+    DrawRectangleRec(studentBtn, BLUE);
+    DrawText("1. Student (Attempt Quiz)", 315, 315, 30, WHITE);
+    if (click && CheckCollisionPointRec(mouse, studentBtn)) {
+        statusMessage = "";
+        startQuiz();
+    }
+
+    Rectangle adminBtn = {280, 400, 440, 80};
+    DrawRectangleRec(adminBtn, DARKGREEN);
+    DrawText("2. Admin (Manage Questions)", 300, 425, 30, WHITE);
+    if (click && CheckCollisionPointRec(mouse, adminBtn)) {
+        statusMessage = "";
+        screen = 3;
+    }
+
+    Rectangle exitBtn = {280, 510, 440, 80};
+    DrawRectangleRec(exitBtn, MAROON);
+    DrawText("3. Save & Exit", 390, 535, 30, WHITE);
+    if (click && CheckCollisionPointRec(mouse, exitBtn)) {
+        saveQuestions(questions, questionCount);
+        delete[] questions;
+        delete[] answers;
+        CloseWindow();
+        exit(0);
+    }
+
+    if (!statusMessage.empty()) {
+        DrawText(statusMessage.c_str(), 180, 630, 24, RED);
+    }
+}
